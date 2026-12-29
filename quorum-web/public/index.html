@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15181F">
+<title>강릉캠 학생총회 집결 카운터</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F2F3F5;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --ok: #12805C;
+    --warn: #B4690E;
+    --bad: #C92A2A;
+    --info: #1971C2;
+    --hero-bg: #15181F;
+    --hero-text: #FFFFFF;
+    --hero-quiet: rgb(255 255 255 / .72);
+    --hero-fill: rgb(255 255 255 / .12);
+    --hero-track: rgb(255 255 255 / .20);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --ok: #38B48B;
+      --warn: #F0A340;
+      --bad: #F26464;
+      --info: #4DABF7;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    display: grid;
+    gap: 14px;
+  }
+
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px 12px;
+    flex-wrap: wrap;
+    padding: 6px 4px 2px;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .header p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .live-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 2px;
+  }
+  .live-note {
+    font-size: 12px;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+  .live-note.bad { color: var(--bad); }
+  .live-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    min-height: 30px;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .live-btn:active { transform: scale(.96); }
+  .live-btn:disabled { opacity: .55; cursor: default; }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+  }
+
+  .hero {
+    background: var(--hero-bg);
+    color: var(--hero-text);
+    overflow: hidden;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--hero-fill);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hero-text);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #38B48B;
+    flex: none;
+  }
+  .hero-meta {
+    font-size: 12px;
+    color: var(--hero-quiet);
+  }
+
+  .hero-figure {
+    margin: 18px 0 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .big-num {
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .big-unit {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--hero-quiet);
+  }
+  .hero-sub {
+    margin: 4px 0 18px;
+    font-size: 14px;
+    color: var(--hero-quiet);
+    line-height: 1.45;
+  }
+  .hero-sub strong {
+    color: var(--hero-text);
+    font-weight: 600;
+  }
+
+  .bar-wrap {
+    position: relative;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--hero-track);
+    overflow: hidden;
+  }
+  .bar-onsite {
+    height: 100%;
+    background: #FFFFFF;
+    transition: width 220ms ease-out;
+  }
+  .marker-layer {
+    position: relative;
+    height: 0;
+  }
+  .marker {
+    position: absolute;
+    top: -16px;
+    height: 20px;
+    width: 2px;
+    border-radius: 2px;
+    background: rgb(255 255 255 / .55);
+  }
+  .bar-labels {
+    position: relative;
+    height: 22px;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--hero-quiet);
+  }
+  .bar-labels span {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgb(255 255 255 / .12);
+  }
+  .stat-item { min-width: 0; }
+  .stat-label {
+    font-size: 12px;
+    color: var(--hero-quiet);
+  }
+  .stat-val {
+    margin-top: 2px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--hero-text);
+  }
+
+  .strategy-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--hero-fill);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--hero-text);
+  }
+
+  .section-title {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .section-desc {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+
+  .sid-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: stretch;
+  }
+  .sid-input {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    min-height: 46px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    flex: 1;
+    min-width: 0;
+  }
+  .sid-input:focus {
+    outline: 2px solid var(--key);
+    outline-offset: 0;
+  }
+  .sid-input::placeholder {
+    color: var(--faint);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .sid-err {
+    margin: -6px 2px 10px;
+    font-size: 12px;
+    color: var(--bad);
+    min-height: 16px;
+    line-height: 1.4;
+  }
+  .sid-err.warn { color: var(--warn); }
+
+  .slot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .slot-grid.is-busy { opacity: .6; }
+  .slot-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    min-height: 56px;
+    padding: 8px 8px;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out, opacity 140ms ease-out;
+  }
+  .slot-btn:active { transform: scale(.96); }
+  .slot-btn.selected {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .slot-btn.selected .slot-sub {
+    color: inherit;
+    opacity: .85;
+  }
+  .slot-btn.past { opacity: .42; }
+  .slot-btn.past.selected { opacity: .7; }
+  .slot-time {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .slot-sub {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .cant-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--quiet);
+    min-height: 44px;
+    width: 100%;
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+  }
+  .cant-btn:active { transform: scale(.98); }
+  .cant-btn.selected {
+    background: var(--bad);
+    color: #FFFFFF;
+  }
+  .arrived-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    min-height: 50px;
+    width: 100%;
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+  }
+  .arrived-btn:active { transform: scale(.98); }
+  .arrived-btn.selected {
+    background: var(--ok);
+    color: #FFFFFF;
+  }
+  .arrived-note {
+    margin: 8px 2px 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .my-note {
+    margin: 12px 2px 0;
+    font-size: 12px;
+    color: var(--quiet);
+    min-height: 18px;
+    line-height: 1.45;
+  }
+  .privacy {
+    margin: 10px 2px 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+
+  .forecast-list {
+    display: grid;
+    gap: 8px;
+  }
+  .forecast-placeholder {
+    margin: 0;
+    padding: 8px;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .forecast-row {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) 108px;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    padding: 5px 8px;
+    border-radius: 10px;
+  }
+  .forecast-row.peak { background: var(--fill); }
+  .forecast-row.past { opacity: .5; }
+  .f-time {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .f-track-wrap { position: relative; }
+  .f-track {
+    position: relative;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--fill);
+    overflow: hidden;
+    display: flex;
+  }
+  .forecast-row.peak .f-track {
+    background: rgb(128 134 148 / .22);
+  }
+  .f-onsite {
+    height: 100%;
+    background: var(--text);
+    transition: width 200ms ease-out;
+  }
+  .f-eta {
+    height: 100%;
+    background: var(--ok);
+    transition: width 200ms ease-out;
+  }
+  .f-eta.warn { background: var(--warn); }
+  .f-eta.full { background: var(--info); }
+  .f-tick {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 1.5px;
+    background: var(--faint);
+    opacity: .55;
+    pointer-events: none;
+  }
+  .f-val {
+    text-align: right;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .f-val small {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--quiet);
+  }
+
+  .legend-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .expired-note {
+    margin: 10px 2px 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .expired-note[hidden] { display: none; }
+
+  .onsite-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .onsite-display {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .onsite-num {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .onsite-unit {
+    font-size: 15px;
+    color: var(--quiet);
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .step-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    min-width: 48px;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .step-btn:active { transform: scale(.96); }
+
+  .direct-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .direct-input {
+    letter-spacing: 0;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .direct-input::-webkit-outer-spin-button,
+  .direct-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .direct-btn { min-height: 46px; flex: none; }
+
+  .admin-box {
+    margin-top: 14px;
+    border-radius: 14px;
+    background: var(--fill);
+    overflow: hidden;
+  }
+  .admin-toggle {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    width: 100%;
+    min-height: 46px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .admin-chev {
+    color: var(--quiet);
+    transition: transform 160ms ease-out;
+  }
+  .admin-toggle.open .admin-chev { transform: rotate(180deg); }
+  .admin-panel {
+    padding: 0 14px 14px;
+    display: grid;
+    gap: 8px;
+  }
+  .admin-panel[hidden] { display: none; }
+  .pin-input { width: 100%; letter-spacing: 0.12em; }
+  .admin-help {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .admin-msg {
+    margin: 8px 2px 0;
+    font-size: 12px;
+    line-height: 1.45;
+    min-height: 16px;
+    color: var(--quiet);
+  }
+  .admin-msg.ok { color: var(--ok); }
+  .admin-msg.warn { color: var(--warn); }
+  .admin-msg.bad { color: var(--bad); }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .ghost-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--quiet);
+    min-height: 46px;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .ghost-btn:active { transform: scale(.97); }
+  .ghost-btn.danger { color: var(--bad); }
+
+  .slot-btn:disabled,
+  .cant-btn:disabled,
+  .arrived-btn:disabled,
+  .step-btn:disabled,
+  .ghost-btn:disabled { opacity: .55; cursor: default; }
+
+  .confirm-bar {
+    display: none;
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--fill);
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .confirm-bar.open { display: flex; }
+
+  .rule-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+  .rule-list li {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
+  .rule-list strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  @media (min-width: 560px) {
+    .slot-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div>
+      <h1>강릉캠 학생총회 집결 카운터</h1>
+      <p>실시간 현장 인원 · 미참석자 예상 도착 일정</p>
+    </div>
+    <div class="live-row">
+      <span class="live-note" id="liveNote">불러오는 중…</span>
+      <button type="button" class="live-btn" id="refreshBtn">새로고침</button>
+    </div>
+  </header>
+
+  <section class="card hero" aria-live="polite">
+    <div class="status-row">
+      <div class="status-pill"><span class="dot" id="heroDot"></span><span id="heroPill">예상 정족 시각</span></div>
+      <div class="hero-meta">정족수 477명 기준</div>
+    </div>
+
+    <div class="hero-figure">
+      <span class="big-num" id="quorumTimeHero">불러오는 중</span>
+      <span class="big-unit" id="quorumTimeSub">현장 인원 확인 중</span>
+    </div>
+    <p class="hero-sub" id="heroSub">실시간 집계를 불러오고 있어요.</p>
+
+    <div class="bar-wrap">
+      <div class="bar-onsite" id="barOnsite"></div>
+    </div>
+    <div class="marker-layer">
+      <div class="marker" style="left: 73.38%;" title="350명"></div>
+      <div class="marker" style="left: 94.34%;" title="450명"></div>
+    </div>
+    <div class="bar-labels">
+      <span style="left: 0;">0</span>
+      <span style="left: 73.38%; transform: translateX(-50%);">350 예고</span>
+      <span style="left: 94.34%; transform: translateX(-100%);">450 발동</span>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-label">실시간 현장</div>
+        <div class="stat-val" id="statOnsite">—</div>
+        <div class="stat-sub" id="statOnsiteRef" style="font-size:11px;color:var(--hero-quiet);margin-top:2px;"></div>
+        <a href="https://krassemble.org/kangwon-gangneung" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:4px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.88);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.45);line-height:1.25;">원본 보기 ↗</a>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">최종 누적 예상</div>
+        <div class="stat-val" id="statPeakTotal">—</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">현장 부족 인원</div>
+        <div class="stat-val" id="statGap">—</div>
+      </div>
+    </div>
+
+    <div class="strategy-box" id="strategyBox">실시간 집계를 불러오고 있어요.</div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">아직 못 오신 분 · 예상 도착 시간</h2>
+    <p class="section-desc">중복 방지를 위해 학번(8~9자리)을 입력한 뒤 도착 예정 시각 1곳을 눌러 주세요. 같은 학번으로 다른 시각을 누르면 수정되고, 같은 시각을 다시 누르면 취소돼요.</p>
+    <div class="sid-row">
+      <input type="text" inputmode="numeric" maxlength="9" class="sid-input" id="sidInput" placeholder="학번 8~9자리 (예: 20261226)" autocomplete="off" aria-label="학번 8~9자리">
+    </div>
+    <p class="sid-err" id="sidErr" role="alert"></p>
+    <div class="slot-grid" id="slotGrid" aria-busy="false"></div>
+    <button type="button" class="arrived-btn" id="arrivedBtn" aria-pressed="false">현장 도착 완료 (예약 빼기)</button>
+    <p class="arrived-note">현장에 도착했으면 눌러 주세요. 도착 예정에서 바로 빠지고, 현장 인원은 공식 출입 집계로만 올라가요(중복 집계 방지).</p>
+    <button type="button" class="cant-btn" id="cantBtn" aria-pressed="false">오늘은 어려움</button>
+    <p class="my-note" id="myVoteNote">실시간 집계를 불러오고 있어요.</p>
+    <p class="privacy" id="privacyNote">🔒 학번은 서버에서 암호화 해시(SHA-256)로만 저장되며 원문은 저장·공개되지 않아요.</p>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">시간대별 누적 예상 총원</h2>
+    <p class="section-desc">실시간 현장 인원 + 지금 시각 이후 도착 예정인 인원의 누적 합계예요. 이미 지난 시각의 예약은 자동으로 빠져요.</p>
+    <div class="forecast-list" id="forecastList"></div>
+    <div class="legend-row">
+      <span class="legend-item"><span class="legend-dot" style="background:var(--text);"></span>실시간 현장</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--ok);"></span>누적 도착 예정</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--warn);"></span>350+ 예고</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--info);"></span>477+ 돌파</span>
+    </div>
+    <p class="expired-note" id="expiredNote" hidden></p>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">안내</h2>
+    <ul class="rule-list">
+      <li><strong>공식 출석·표결 아님</strong> — 현장에 없는 분들의 도착 타이밍을 맞추기 위한 확인용이며, 실제 개회 인정은 <strong>강릉캠 체육관 현장 모바일 학생증 QR 인증</strong>이 필수예요.</li>
+      <li><strong>실시간 현장 인원</strong> — <strong>krassemble.org</strong> 공개 집계 기준으로 자동 반영됩니다.</li>
+      <li><strong>중복 집계 방지</strong> — 현장에 도착하면 <strong>현장 도착 완료</strong>를 눌러 도착 예정을 빼 주세요. 지난 시각에 남긴 도착 예정은 누적 합계에서 자동으로 빠집니다.</li>
+      <li><strong>학번 보호</strong> — 학번은 서버에서 비밀 솔트를 섞어 SHA-256 해시로만 저장되고 원문은 저장하거나 공개하지 않아요. 공개 집계에는 누구의 학번도 나오지 않아요.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const QUORUM = 477;
+  const WARN_AT = 350;
+  const GO_AT = 450;
+  const HOURS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
+  const POLL_MS = 60000;
+  const API_STATE = '/api/state';
+  const API_CHECKIN = '/api/checkin';
+  const MY_SID_KEY = 'assembly_my_sid';
+  const MY_CHOICE_KEY = 'assembly_my_choice';
+
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    liveNote: $('liveNote'),
+    refreshBtn: $('refreshBtn'),
+    heroDot: $('heroDot'),
+    heroPill: $('heroPill'),
+    heroMain: $('quorumTimeHero'),
+    heroUnit: $('quorumTimeSub'),
+    heroSub: $('heroSub'),
+    barOnsite: $('barOnsite'),
+    statOnsite: $('statOnsite'),
+    statOnsiteRef: $('statOnsiteRef'),
+    statPeakTotal: $('statPeakTotal'),
+    statGap: $('statGap'),
+    strategyBox: $('strategyBox'),
+    sidInput: $('sidInput'),
+    sidErr: $('sidErr'),
+    slotGrid: $('slotGrid'),
+    arrivedBtn: $('arrivedBtn'),
+    cantBtn: $('cantBtn'),
+    myVoteNote: $('myVoteNote'),
+    forecastList: $('forecastList'),
+    expiredNote: $('expiredNote'),
+  };
+  const slotBtns = {};
+  const slotSubs = {};
+
+  let state = null;
+  let busy = false;
+  let refreshing = false;
+  let fetchError = false;
+  let lastFetchAt = 0;
+  let mySid = '';
+  let myChoice = '';
+
+  const slotLabel = (h) => `${String(h).padStart(2, '0')}:00`;
+
+  // 서버(getState)와 같은 기준: 한국 표준시(KST = UTC+9)의 현재 시(0~23)
+  function currentKstHour() {
+    return (new Date().getUTCHours() + 9) % 24;
+  }
+
+  function cleanSid(raw) {
+    return String(raw || '').replace(/\D/g, '').slice(0, 8);
+  }
+  function isSid(value) {
+    return /^\d{8,9}$/.test(value);
+  }
+
+  function readStored(key) {
+    try { return sessionStorage.getItem(key) || ''; } catch (_) { return ''; }
+  }
+  function writeStored(key, value) {
+    try {
+      if (value) sessionStorage.setItem(key, value);
+      else sessionStorage.removeItem(key);
+    } catch (_) {}
+  }
+
+  // ---- 학번 입력 -------------------------------------------------------------
+  mySid = cleanSid(readStored(MY_SID_KEY));
+  if (!isSid(mySid)) mySid = '';
+  myChoice = mySid ? readStored(MY_CHOICE_KEY) : '';
+  el.sidInput.value = mySid;
+
+  function showSidMessage(text, kind) {
+    el.sidErr.textContent = text || '';
+    el.sidErr.classList.toggle('warn', kind === 'warn');
+  }
+  function clearSidMessage() {
+    showSidMessage('', '');
+  }
+
+  el.sidInput.addEventListener('input', () => {
+    const cleaned = cleanSid(el.sidInput.value);
+    if (el.sidInput.value !== cleaned) el.sidInput.value = cleaned;
+    if (isSid(cleaned) && cleaned !== mySid) {
+      mySid = cleaned;
+      myChoice = '';
+      writeStored(MY_SID_KEY, mySid);
+      writeStored(MY_CHOICE_KEY, '');
+    }
+    clearSidMessage();
+    render();
+  });
+
+  function requireValidSid() {
+    const sid = cleanSid(el.sidInput.value);
+    if (!isSid(sid)) {
+      showSidMessage('학번 8~9자리 숫자를 먼저 입력해 주세요. (예: 20261226)', 'bad');
+      el.sidInput.focus();
+      return '';
+    }
+    clearSidMessage();
+    if (sid !== mySid) {
+      mySid = sid;
+      myChoice = '';
+      writeStored(MY_SID_KEY, mySid);
+      writeStored(MY_CHOICE_KEY, '');
+    }
+    return sid;
+  }
+
+  function choiceForSid(sid) {
+    return sid && sid === mySid ? myChoice : '';
+  }
+
+  // ---- 도착 예정 / 도착 완료 / 어려움 등록 -------------------------------------
+  HOURS.forEach((h) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'slot-btn';
+    btn.dataset.hour = String(h);
+    btn.setAttribute('aria-pressed', 'false');
+    btn.innerHTML = `<span class="slot-time">${slotLabel(h)}</span><span class="slot-sub">신규 +0명</span>`;
+    btn.addEventListener('click', () => {
+      if (h < currentKstHour()) {
+        const curSid = cleanSid(el.sidInput.value);
+        const own = isSid(curSid) && curSid === mySid && myChoice === String(h);
+        if (!own) {
+          showSidMessage('이미 지난 시각이에요. 지금 이후 시각을 선택해 주세요.', 'warn');
+          return;
+        }
+      }
+      submitChoice(String(h));
+    });
+    el.slotGrid.appendChild(btn);
+    slotBtns[h] = btn;
+    slotSubs[h] = btn.querySelector('.slot-sub');
+  });
+
+  el.arrivedBtn.addEventListener('click', () => submitChoice('arrived'));
+  el.cantBtn.addEventListener('click', () => submitChoice('cant'));
+
+  async function submitChoice(choiceValue) {
+    if (busy) return;
+    const sid = requireValidSid();
+    if (!sid) return;
+    const curVal = choiceForSid(sid);
+    const nextChoice = curVal === choiceValue ? '' : choiceValue;
+
+    busy = true;
+    syncBusy();
+    try {
+      const res = await fetch(API_CHECKIN, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ sid, choice: nextChoice }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        showSidMessage((data && data.error) || '등록하지 못했어요. 잠시 후 다시 시도해 주세요.', 'bad');
+        return;
+      }
+      mySid = sid;
+      myChoice = data && typeof data.myChoice === 'string' ? data.myChoice : nextChoice;
+      writeStored(MY_SID_KEY, mySid);
+      writeStored(MY_CHOICE_KEY, myChoice);
+      applyState(data);
+      fetchError = false;
+      lastFetchAt = Date.now();
+    } catch (_) {
+      showSidMessage('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.', 'bad');
+    } finally {
+      busy = false;
+      syncBusy();
+      updateLiveNote();
+    }
+  }
+
+  function syncBusy() {
+    el.slotGrid.classList.toggle('is-busy', busy);
+    el.slotGrid.setAttribute('aria-busy', busy ? 'true' : 'false');
+    Object.values(slotBtns).forEach((b) => { b.disabled = busy; });
+    el.arrivedBtn.disabled = busy;
+    el.cantBtn.disabled = busy;
+    el.refreshBtn.disabled = busy;
+  }
+
+  // ---- 상태 불러오기 & 자동 갱신 ------------------------------------------------
+  function applyState(data) {
+    if (!data || typeof data !== 'object') return;
+    const onsiteRaw = Number(data.onsite);
+    const onsite = Number.isFinite(onsiteRaw) ? Math.max(0, Math.round(onsiteRaw)) : 249;
+
+    const byHour = {};
+    HOURS.forEach((h) => {
+      const raw = data.byHour ? Number(data.byHour[h]) : 0;
+      byHour[h] = Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+    });
+
+    const count = (value) => {
+      const n = Math.floor(Number(value));
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    };
+
+    state = {
+      onsite: onsite,
+      onsiteRefTime: typeof data.onsiteRefTime === 'string' ? data.onsiteRefTime : '',
+      updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : '',
+      byHour: byHour,
+      cant: count(data.cant),
+      arrived: count(data.arrived),
+      expiredPending: count(data.expiredPending),
+      totalUnique: count(data.totalUnique),
+    };
+    render();
+  }
+
+  async function refreshState() {
+    if (refreshing) return;
+    refreshing = true;
+    try {
+      const res = await fetch(API_STATE, {
+        method: 'GET',
+        headers: { accept: 'application/json' },
+        cache: 'no-store',
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      applyState(data);
+      fetchError = false;
+      lastFetchAt = Date.now();
+    } catch (_) {
+      fetchError = true;
+    } finally {
+      refreshing = false;
+      updateLiveNote();
+    }
+  }
+
+  function updateLiveNote() {
+    if (refreshing) return;
+    if (fetchError) {
+      el.liveNote.textContent = lastFetchAt ? '연결 끊김 · 자동 재시도 중' : '연결 실패 · 자동 재시도 중';
+      el.liveNote.classList.add('bad');
+      return;
+    }
+    if (!lastFetchAt) return;
+    el.liveNote.classList.remove('bad');
+    const sec = Math.floor((Date.now() - lastFetchAt) / 1000);
+    el.liveNote.textContent = sec < 5 ? '방금 갱신' : `${sec}초 전 갱신`;
+  }
+
+  el.refreshBtn.addEventListener('click', async () => {
+    if (busy || refreshing) return;
+    el.refreshBtn.disabled = true;
+    el.liveNote.classList.remove('bad');
+    el.liveNote.textContent = '새로고침 중…';
+    await refreshState();
+    if (!busy) el.refreshBtn.disabled = false;
+  });
+
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && !busy) refreshState();
+  }, POLL_MS);
+  setInterval(updateLiveNote, 5000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !busy && Date.now() - lastFetchAt > POLL_MS) refreshState();
+  });
+
+  // ---- 화면 그리기 -------------------------------------------------------------
+  function renderPlaceholder() {
+    el.heroDot.style.background = '#9AA0A8';
+    el.heroPill.textContent = '예상 정족 시각';
+    el.heroMain.textContent = '불러오는 중';
+    el.heroUnit.textContent = '현장 인원 확인 중';
+    el.heroSub.textContent = '실시간 집계를 불러오고 있어요.';
+    el.barOnsite.style.width = '0%';
+    el.statOnsite.textContent = '—';
+    el.statPeakTotal.textContent = '—';
+    el.statGap.textContent = '—';
+    el.strategyBox.textContent = '실시간 집계를 불러오고 있어요.';
+    el.forecastList.innerHTML = '<p class="forecast-placeholder">집계를 불러오는 중…</p>';
+    el.myVoteNote.textContent = '실시간 집계를 불러오고 있어요.';
+    el.arrivedBtn.textContent = '현장 도착 완료 (예약 빼기)';
+    el.cantBtn.textContent = '오늘은 어려움';
+  }
+
+  function buildStrategyComment(slots, onsite, hasVotes) {
+    if (onsite >= QUORUM) {
+      return '🎉 실시간 현장 인원만으로 정족수(<strong>477명</strong>)를 넘겼어요! 이동 중이신 분도 QR 인증 후 합류해 주세요.';
+    }
+    if (!hasVotes) {
+      return '아직 자리에 없으신 분은 아래에서 <strong>예상 도착 시간</strong>을 눌러 주세요. 선택한 시각 이후로 누적 합산됩니다.';
+    }
+    const active = slots.filter((s) => !s.past);
+    const reachFull = active.find((s) => s.total >= QUORUM);
+    const reachGo = active.find((s) => s.total >= GO_AT);
+    const reachWarn = active.find((s) => s.total >= WARN_AT);
+    const last = slots[slots.length - 1];
+
+    if (reachFull) {
+      return `🎯 <strong>${slotLabel(reachFull.h)} 정족수 돌파 예상!</strong> 누적 <strong>${reachFull.total}명</strong>(현장 ${onsite} + 누적 도착 ${reachFull.cumAdd}). 이 시각까지 모여 바로 개회·표결하세요.`;
+    }
+    if (reachGo) {
+      return `🔥 <strong>${slotLabel(reachGo.h)} 집결 발동 구간!</strong> 누적 <strong>${reachGo.total}명</strong>(450명+). 정족수까지 ${Math.max(0, QUORUM - reachGo.total)}명 남았어요.`;
+    }
+    if (reachWarn) {
+      return `📣 <strong>${slotLabel(reachWarn.h)} 1차 예고!</strong> 누적 <strong>${reachWarn.total}명</strong>. 최종 총합 ${last.total}명으로, 정족수까지 <strong>${Math.max(0, QUORUM - last.total)}명</strong> 더 필요해요.`;
+    }
+    return `💡 현재 등록된 누적 총원은 최종 <strong>${last.total}명</strong>(현장 ${onsite} + 누적 도착 ${last.cumAdd}). 정족수(477명)까지 <strong>${Math.max(0, QUORUM - last.total)}명</strong> 더 필요합니다.`;
+  }
+
+  function render() {
+    if (!state) {
+      renderPlaceholder();
+      return;
+    }
+
+    const onsite = state.onsite;
+    const byHour = state.byHour;
+    const currentHour = currentKstHour();
+
+    // 누적 계산: 지금 시각(포함) 이후 시각의 도착 예정만 누적에 더한다.
+    // 지난 시각(h < currentHour) 예약은 '지난 시각'으로 보고 add = 0.
+    let running = 0;
+    const slots = HOURS.map((h) => {
+      const rawAdd = byHour[h] || 0;
+      const past = h < currentHour;
+      const add = past ? 0 : rawAdd;
+      running += add;
+      return { h: h, past: past, add: add, rawAdd: rawAdd, cumAdd: running, total: onsite + running };
+    });
+    const slotByHour = {};
+    slots.forEach((s) => { slotByHour[s.h] = s; });
+
+    const hasVotes = running > 0;
+    const reachFull = slots.find((s) => !s.past && s.total >= QUORUM);
+    const last = slots[slots.length - 1];
+
+    const onsitePct = (onsite / QUORUM) * 100;
+    const gapOnsite = Math.max(0, QUORUM - onsite);
+    const barPct = Math.min(100, (last.total / QUORUM) * 100);
+    el.barOnsite.style.width = `${barPct}%`;
+
+    if (onsite >= QUORUM) {
+      el.heroDot.style.background = '#4DABF7';
+      el.heroPill.textContent = '정족수 돌파 · 개회 가능';
+      el.heroMain.textContent = '지금 가능';
+      el.heroUnit.textContent = `현장 ${onsite}명`;
+      el.heroSub.innerHTML = `실시간 현장 인원만으로 정족수(477명)를 <strong>+${onsite - QUORUM}명</strong> 넘겼어요.`;
+    } else if (reachFull) {
+      el.heroDot.style.background = '#38B48B';
+      el.heroPill.textContent = '예상 정족 시각';
+      el.heroMain.textContent = slotLabel(reachFull.h);
+      el.heroUnit.textContent = `예상 ${reachFull.total}명`;
+      el.heroSub.innerHTML = `현재 현장 <strong>${onsite}명</strong> + 누적 도착 <strong>+${reachFull.cumAdd}명</strong>으로 돌파 예상이에요.`;
+    } else if (hasVotes) {
+      // 가장 많이 도착 예정인 시각 (동률이면 이른 시각)
+      let best = null;
+      slots.forEach((s) => {
+        if (s.past) return;
+        if (!best || s.add > best.add) best = s;
+      });
+      el.heroDot.style.background = '#F0A340';
+      el.heroPill.textContent = '가장 유력한 집결 시각';
+      el.heroMain.textContent = slotLabel(best.h);
+      el.heroUnit.textContent = `누적 ${best.total}명 (신규 +${best.add})`;
+      el.heroSub.innerHTML = `가장 많이 도착 예정인 시각이에요. 정족수(477명)까지 <strong>${Math.max(0, QUORUM - last.total)}명</strong> 남았어요.`;
+    } else {
+      el.heroDot.style.background = '#9AA0A8';
+      el.heroPill.textContent = '예상 정족 시각';
+      el.heroMain.textContent = '집계 중';
+      el.heroUnit.textContent = `현장 ${onsite}명 (${onsitePct.toFixed(1)}%)`;
+      el.heroSub.innerHTML = '도착 예정이 등록되면 정족수(477명) 돌파 예상 시각을 바로 보여드려요.';
+    }
+
+    el.statOnsite.textContent = `${onsite}명`;
+    if (el.statOnsiteRef) {
+      el.statOnsiteRef.textContent = state.onsiteRefTime ? `(${state.onsiteRefTime})` : '';
+    }
+    el.statPeakTotal.textContent = `${last.total}명`;
+    el.statGap.textContent = gapOnsite > 0 ? `${gapOnsite}명` : '달성';
+    el.strategyBox.innerHTML = buildStrategyComment(slots, onsite, hasVotes);
+
+    // 시간대별 누적 예상 총원
+    el.forecastList.innerHTML = '';
+    const ow = Math.min(100, (onsite / QUORUM) * 100);
+    slots.forEach((s) => {
+      const row = document.createElement('div');
+      const isReach = !!reachFull && s.h === reachFull.h;
+      row.className = `forecast-row${isReach ? ' peak' : ''}${s.past ? ' past' : ''}`;
+
+      if (s.past) {
+        row.innerHTML = `
+          <div class="f-time">${slotLabel(s.h)}</div>
+          <div class="f-track-wrap">
+            <div class="f-track">
+              <div class="f-onsite" style="width:${ow}%"></div>
+            </div>
+            <div class="f-tick" style="left:73.38%;"></div>
+            <div class="f-tick" style="left:94.34%;"></div>
+          </div>
+          <div class="f-val">${s.rawAdd}명<small>지난 시각 · 자동 제외</small></div>
+        `;
+      } else {
+        let cls = '';
+        if (s.total >= QUORUM) cls = 'full';
+        else if (s.total >= WARN_AT && s.total < GO_AT) cls = 'warn';
+
+        const ew = Math.min(Math.max(0, 100 - ow), (s.cumAdd / QUORUM) * 100);
+        const pctRow = Math.round((s.total / QUORUM) * 100);
+        row.innerHTML = `
+          <div class="f-time">${slotLabel(s.h)}${isReach ? ' ★' : ''}</div>
+          <div class="f-track-wrap">
+            <div class="f-track">
+              <div class="f-onsite" style="width:${ow}%"></div>
+              <div class="f-eta ${cls}" style="width:${ew}%"></div>
+            </div>
+            <div class="f-tick" style="left:73.38%;"></div>
+            <div class="f-tick" style="left:94.34%;"></div>
+          </div>
+          <div class="f-val">${s.total}명<small>누적 +${s.cumAdd} · ${pctRow}%</small></div>
+        `;
+      }
+      el.forecastList.appendChild(row);
+    });
+
+    if (state.expiredPending > 0) {
+      el.expiredNote.hidden = false;
+      el.expiredNote.textContent = `지난 시각 자동 제외 ${state.expiredPending}명 · 지난 시각에 남긴 도착 예정은 누적 합계에서 빠집니다.`;
+    } else {
+      el.expiredNote.hidden = true;
+      el.expiredNote.textContent = '';
+    }
+
+    // 내 선택 표시 (내 학번에 대해서만 sessionStorage 값 사용)
+    const curSid = cleanSid(el.sidInput.value);
+    const sidValid = isSid(curSid);
+    const curVal = sidValid && curSid === mySid ? myChoice : '';
+    const etaNum = curVal && curVal !== 'cant' && curVal !== 'arrived' ? Number(curVal) : NaN;
+    const myEta = HOURS.includes(etaNum) ? etaNum : null;
+    const myCant = curVal === 'cant';
+    const myArrived = curVal === 'arrived';
+
+    HOURS.forEach((h) => {
+      const s = slotByHour[h];
+      const btn = slotBtns[h];
+      const selected = myEta === h;
+      const blocked = s.past && !selected;
+      btn.classList.toggle('selected', selected);
+      btn.classList.toggle('past', s.past);
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      btn.setAttribute('aria-disabled', blocked ? 'true' : 'false');
+      slotSubs[h].textContent = s.past ? `지난 시각 · +${s.rawAdd}명` : `신규 +${s.add}명`;
+    });
+
+    el.arrivedBtn.classList.toggle('selected', myArrived);
+    el.arrivedBtn.setAttribute('aria-pressed', myArrived ? 'true' : 'false');
+    el.arrivedBtn.textContent = state.arrived > 0
+      ? `현장 도착 완료 (예약 빼기 · ${state.arrived}명)`
+      : '현장 도착 완료 (예약 빼기)';
+
+    el.cantBtn.classList.toggle('selected', myCant);
+    el.cantBtn.setAttribute('aria-pressed', myCant ? 'true' : 'false');
+    el.cantBtn.textContent = `오늘은 어려움 (${state.cant}명)`;
+
+    if (!sidValid) {
+      el.myVoteNote.textContent = `현재 중복 제거 집계 ${state.totalUnique}명 · 학번 입력 후 도착 시간을 눌러 주세요.`;
+    } else if (myArrived) {
+      el.myVoteNote.textContent = `이 학번 등록 상태: 현장 도착 완료 (도착 예정에서 빠짐 · 다시 누르면 취소 · 총 ${state.totalUnique}명 집계)`;
+    } else if (myCant) {
+      el.myVoteNote.textContent = `이 학번 등록 상태: 오늘은 어려움 (다시 누르면 취소 · 총 ${state.totalUnique}명 집계)`;
+    } else if (myEta !== null) {
+      if (myEta < currentHour) {
+        el.myVoteNote.textContent = `이 학번 등록 상태: ${slotLabel(myEta)} 도착 예정이었지만 이미 지난 시각이라 자동 제외됐어요. 지금 이후 시각을 다시 선택하거나 현장 도착 완료를 눌러 주세요.`;
+      } else {
+        el.myVoteNote.textContent = `이 학번 등록 상태: ${slotLabel(myEta)} 도착 예정 (이후 시간대 누적 반영 · 총 ${state.totalUnique}명 집계)`;
+      }
+    } else {
+      el.myVoteNote.textContent = '아직 등록되지 않은 학번이에요. 도착 시각을 눌러 주세요.';
+    }
+  }
+
+  // ---- 시작 -------------------------------------------------------------------
+  render();
+  refreshState();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# 강릉캠 학생총회 집결 카운터 · Cloudflare Pages 설정
+# 1) npx wrangler d1 create student-assembly-quorum 실행 후 나오는 database_id를 아래에 붙여넣기
+# 2) 프로젝트 이름(name)을 바꾸면 pages.dev 주소도 그 이름으로 만들어진다.
+
+name = "student-assembly-quorum"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "student-assembly-quorum"
+database_id = "8772dc0a-58b8-4a3a-b307-928a51757222"
